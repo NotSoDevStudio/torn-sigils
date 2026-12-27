@@ -8,10 +8,10 @@
 
 ## Download (Android APK)
 
-- **Latest Release:** [`v0.3.0-alpha`](https://github.com/NotSoDevStudio/torn-sigils/releases/tag/v0.3.0-alpha)
-- **Direct APK Download (v0.3.0):** [`torn_sigils_v0.3.0_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/raw/apk-releases/releases/v0.3.0-alpha/torn_sigils_v0.3.0_debug.apk) (`37 MB` · `arm64-v8a` · Android 7.0+ / API 24+)
+- **Latest Release:** [`v0.3.1-alpha`](https://github.com/NotSoDevStudio/torn-sigils/releases/tag/v0.3.1-alpha)
+- **Direct APK Download (v0.3.1):** [`torn_sigils_v0.3.1_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/raw/apk-releases/releases/v0.3.1-alpha/torn_sigils_v0.3.1_debug.apk) (`arm64-v8a` · Android 7.0+ / API 24+)
 
-> **Installing:** Tap the link on your Android phone, allow *Install unknown apps* if prompted, and play in landscape mode. Upgrades cleanly over `v0.2.1-alpha` (`versionCode 4`). Offline-only (`android.permission.VIBRATE` only).
+> **Installing:** Tap the link on your Android phone, allow *Install unknown apps* if prompted, and play in landscape mode. Upgrades cleanly over `v0.3.0-alpha` (`versionCode 5`). Offline-only (`android.permission.VIBRATE` only).
 
 ---
 
@@ -28,6 +28,18 @@
 | Stage III Final Boss: The Open Spine | Between Pages (Sanctuary Choices) |
 | :---: | :---: |
 | ![Final Boss](docs/screenshots/08_final_boss_open_spine.png) | ![Between Pages](docs/screenshots/05_between_pages.png) |
+
+---
+
+## What's New in `v0.3.1-alpha`
+
+- **Upgraded Female Protagonist & Stage II/III Cutout Art:** Replaced 5 existing sprites and added a dedicated Stage II Boss Phase II cutout (`boss_crimson_binder_p2.png` — *The Unstitched Loom*), all with matched `#F0EACA` cream die-cut borders and clean RGBA alpha channels:
+  - `player_cutout.png` — redesigned female Bound Traveler (`363×614`)
+  - `boss_crimson_binder.png` / `boss_crimson_binder_p2.png` — Stage II Boss Phase I (`463×615`) & new Phase II (`491×632`)
+  - `enemy_eye_lantern.png` — Stage III Eye-Lantern (`205×536`)
+  - `boss_hollow_watcher.png` / `boss_hollow_watcher_p2.png` — Stage III Final Boss Phase I (`457×615`) & Phase II (`476×629`)
+- **Bleed-Triggered Phase II Fix:** Boss Phase II SFX, flash, shake, particles, and *Phase II* banner now also fire when end-of-turn Bleed pushes a boss below 50% HP.
+- **UI Consistency:** Renamed the Result screen button from `LORE CODEX` to **`JOURNAL`** to match the Title screen and Battle HUD.
 
 ---
 
@@ -58,7 +70,7 @@
 # Godot 4.7.2 + Android SDK + JDK 17/21 required
 godot --headless --path . --import
 mkdir -p build
-godot --headless --path . --export-debug "Android" build/torn_sigils_v0.3.0_debug.apk
+godot --headless --path . --export-debug "Android" build/torn_sigils_v0.3.1_debug.apk
 ```
 
 ## License

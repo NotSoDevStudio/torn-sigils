@@ -79,7 +79,7 @@ func setup(won: bool, state: CombatState) -> void:
 	row.add_child(replay)
 
 	var codex := Button.new()
-	codex.text = "LORE CODEX"
+	codex.text = "JOURNAL"
 	codex.custom_minimum_size = Vector2(150, 50)
 	ScrapbookStyle.style_button(codex, ScrapbookStyle.TEAL, ScrapbookStyle.TEAL_BRIGHT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, 8, 16, 10)
 	codex.pressed.connect(func() -> void:

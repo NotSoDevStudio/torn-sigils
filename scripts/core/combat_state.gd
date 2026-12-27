@@ -377,6 +377,8 @@ func end_turn() -> Array[Dictionary]:
 			var bl: int = int(e["bleed"])
 			var b_res: Dictionary = _damage_enemy(i, bl)
 			b_res["source"] = "BLEED"
+			if bool(b_res.get("phase2", false)):
+				b_res["phase2_line"] = str(e.get("phase2_line", ""))
 			actions.append(b_res)
 			e["bleed"] = maxi(0, bl - 1)
 			if not bool(e["alive"]):

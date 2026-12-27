@@ -617,6 +617,16 @@ func _on_end_turn_pressed() -> void:
 						if ei < _enemy_widgets.size():
 							_enemy_widgets[ei].play_hit_recoil()
 						_show_tip("%s bled for %d dmg." % [str(act.get("name", "Enemy")), int(act["damage"])])
+						if bool(act.get("phase2", false)):
+							AudioManager.play("phase_shift", -1.5)
+							Juice.vibrate(120)
+							_add_shake(0.95)
+							Juice.spawn_paper_tear(self, bpos, ScrapbookStyle.GOLD_BRIGHT, true)
+							Juice.spawn_burst(self, bpos, ScrapbookStyle.TEAL_BRIGHT, 28, 120, 380, 200, 5, 11, 0.9)
+							if ei < _enemy_widgets.size():
+								_enemy_widgets[ei].play_phase2_flash()
+							var p2_title: String = str(act.get("name", "PHASE II")).to_upper()
+							_show_banner("PHASE II: %s\n%s" % [p2_title, str(act.get("phase2_line", ""))], ScrapbookStyle.CRIMSON, 2.8)
 				"enemy_ward":
 					var wpos := _get_enemy_center(ei)
 					AudioManager.play("ward", -7.0)
