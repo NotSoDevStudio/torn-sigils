@@ -368,7 +368,7 @@ const ENEMIES: Dictionary = {
 		"name": "The Crimson Binder",
 		"subtitle": "Stage II Boss",
 		"texture": "res://assets/art/boss_crimson_binder.png",
-		"phase2_texture": "res://assets/art/boss_crimson_binder.png",
+		"phase2_texture": "res://assets/art/boss_crimson_binder_p2.png",
 		"phase2_name": "The Unstitched Loom",
 		"phase2_subtitle": "Phase II — Threads Snapped",
 		"phase2_line": "\"No knot holds against an impatient blade. Very well—unravel, then.\"",
