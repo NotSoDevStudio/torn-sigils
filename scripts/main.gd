@@ -76,12 +76,35 @@ func show_title() -> void:
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	t.play_pressed.connect(_start_run)
 	t.codex_pressed.connect(_open_codex)
+	t.guide_pressed.connect(_open_guide)
 	_screen_host.add_child(t)
 
 
-func _start_run() -> void:
+func _start_run(start_stage: int = 1) -> void:
 	SaveManager.record_run_start()
 	_state.start_new_run()
+	if start_stage == 2:
+		# Tuned kit for jumping directly into Stage II
+		_state.player_max_hp = 52
+		_state.player_hp = 52
+		_state.add_card_to_master("crimson_slash")
+		_state.add_card_to_master("folded_bastion")
+		_state.add_card_to_master("binding_salve")
+		_start_level(4)
+		return
+	elif start_stage == 3:
+		# Tuned kit for jumping directly into Stage III
+		_state.player_max_hp = 58
+		_state.player_hp = 58
+		_state.player_max_clarity = 14
+		_state.player_clarity = 14
+		_state.add_card_to_master("margin_rend")
+		_state.add_card_to_master("needle_volley")
+		_state.add_card_to_master("folded_bastion")
+		_state.add_card_to_master("binding_salve")
+		_state.add_card_to_master("first_authors_oath")
+		_start_level(7)
+		return
 	_show_vn("intro", func(bonus: Dictionary) -> void:
 		_state.apply_intro_bonus(bonus)
 		_start_level(0)
@@ -101,9 +124,14 @@ func _start_level(idx: int) -> void:
 	_clear_screen()
 	_current_screen_name = "BATTLE"
 	_state.start_level(idx)
+	var stage_num: int = int(GameDatabase.get_level(idx).get("stage", 1))
+	if stage_num > int(SaveManager.data.get("highest_stage", 1)):
+		SaveManager.data["highest_stage"] = stage_num
+		SaveManager.save_data()
 	var b := BattleScreen.new()
 	b.setup(_state)
 	b.codex_requested.connect(_open_codex)
+	b.guide_requested.connect(_open_guide)
 	b.menu_requested.connect(show_title)
 	b.modal_opened.connect(_open_modal)
 	b.battle_won.connect(func() -> void:
@@ -113,6 +141,7 @@ func _start_level(idx: int) -> void:
 		if idx >= GameDatabase.LEVELS.size() - 1:
 			SaveManager.record_win()
 			SaveManager.unlock_lore("elder_oath")
+			SaveManager.unlock_lore("final_truth")
 			_show_vn("epilogue", func(_b: Dictionary) -> void:
 				_show_result(true)
 			)
@@ -129,6 +158,9 @@ func _start_level(idx: int) -> void:
 		_show_result(false)
 	)
 	_screen_host.add_child(b)
+	# Auto-open Field Guide once on the very first battle so Ward/Might/Clarity are crystal clear!
+	if idx == 0 and not bool(SaveManager.data.get("tutorial_seen", false)):
+		_open_guide()
 
 
 func _show_camp(choices: Array, next_vn: String, next_level_idx: int) -> void:
@@ -162,4 +194,9 @@ func _show_result(won: bool) -> void:
 func _open_codex() -> void:
 	var modal := CodexModal.new()
 	modal.show_codex()
+	_open_modal(modal)
+
+
+func _open_guide() -> void:
+	var modal := GuideModal.new()
 	_open_modal(modal)

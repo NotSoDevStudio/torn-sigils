@@ -1,7 +1,7 @@
 class_name CombatState
 extends RefCounted
 ## Pure headless-testable state machine for Torn Sigils battles.
-## Handles Ink, Clarity/Dread, Ward, Bleed, Exposed, Might, Wear & Tear piles, and Boss Phase 2.
+## Handles Ink, Clarity/Dread, Ward, Bleed (player & enemy!), Exposed, Might, Wear & Tear piles, and Boss Phase 2.
 
 signal state_changed
 signal log_event(event: Dictionary)
@@ -11,21 +11,22 @@ signal card_discovered(card_id: String)
 const HAND_SIZE: int = 5
 const BASE_INK: int = 3
 
-var player_hp: int = 48
-var player_max_hp: int = 48
-var player_clarity: int = 12
-var player_max_clarity: int = 12
+var player_hp: int = 44
+var player_max_hp: int = 44
+var player_clarity: int = 10
+var player_max_clarity: int = 10
 var player_ward: int = 0
 var player_might: int = 0
+var player_bleed: int = 0
 var player_ink: int = BASE_INK
 var player_max_ink: int = BASE_INK
 
 var deck_master: Array[Dictionary] = []
 var draw_pile: Array[Dictionary] = []
 var hand: Array[Dictionary] = []
-var discard_pile: Array[Dictionary] = []     # Only REUSABLE cards land here
-var shredded_level: Array[Dictionary] = []   # LEVEL-worn cards (gone this fight)
-var ash_stage: Array[Dictionary] = []        # STAGE-worn Elder cards (gone this stage!)
+var discard_pile: Array[Dictionary] = []
+var shredded_level: Array[Dictionary] = []
+var ash_stage: Array[Dictionary] = []
 
 var enemies: Array[Dictionary] = []
 var current_level_index: int = 0
@@ -41,12 +42,13 @@ func _init() -> void:
 
 
 func start_new_run() -> void:
-	player_max_hp = 48
-	player_hp = 48
-	player_max_clarity = 12
-	player_clarity = 12
+	player_max_hp = 44
+	player_hp = 44
+	player_max_clarity = 10
+	player_clarity = 10
 	player_ward = 0
 	player_might = 0
+	player_bleed = 0
 	player_max_ink = BASE_INK
 	player_ink = BASE_INK
 	cards_torn_this_run = 0
@@ -79,15 +81,23 @@ func add_card_to_master(card_id: String) -> Dictionary:
 
 
 func apply_camp_choice(choice: Dictionary) -> void:
+	if choice.has("max_hp"):
+		var mh: int = int(choice["max_hp"])
+		player_max_hp += mh
+		player_hp += mh
+	if choice.has("max_clarity"):
+		var mc: int = int(choice["max_clarity"])
+		player_max_clarity += mc
 	if choice.has("heal"):
 		player_hp = mini(player_max_hp, player_hp + int(choice["heal"]))
 	if choice.has("clarity"):
 		player_clarity = mini(player_max_clarity, player_clarity + int(choice["clarity"]))
 	if choice.has("card_id"):
 		add_card_to_master(str(choice["card_id"]))
+	if choice.has("extra_card"):
+		add_card_to_master(str(choice["extra_card"]))
 	if choice.has("stitch_stage"):
-		var count: int = int(choice["stitch_stage"])
-		stitch_stage_cards(count)
+		stitch_stage_cards(int(choice["stitch_stage"]))
 	if choice.has("lore"):
 		lore_unlocked.emit(str(choice["lore"]))
 
@@ -105,13 +115,13 @@ func start_level(level_idx: int) -> void:
 	turn_number = 1
 	player_ward = 0
 	player_might = 0
+	player_bleed = 0
 	player_ink = player_max_ink
 	shredded_level.clear()
 	discard_pile.clear()
 	hand.clear()
 	draw_pile.clear()
 
-	# Build draw pile from master deck, EXCLUDING cards currently torn to Ash for this stage
 	var ash_uids: Dictionary = {}
 	for ac in ash_stage:
 		ash_uids[int(ac["uid"])] = true
@@ -120,7 +130,6 @@ func start_level(level_idx: int) -> void:
 			draw_pile.append(mc.duplicate(true))
 	_shuffle(draw_pile)
 
-	# Spawn level enemies
 	enemies.clear()
 	var lvl: Dictionary = GameDatabase.get_level(level_idx)
 	var enemy_ids: Array = lvl["enemies"]
@@ -182,8 +191,7 @@ func living_enemy_indices() -> Array[int]:
 func can_play_card(hand_idx: int) -> bool:
 	if hand_idx < 0 or hand_idx >= hand.size():
 		return false
-	var card: Dictionary = hand[hand_idx]
-	return player_ink >= int(card["cost"])
+	return player_ink >= int(hand[hand_idx]["cost"])
 
 
 func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
@@ -213,7 +221,6 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 		"torn_tier": str(card.get("wear", "LEVEL"))
 	}
 
-	# Self effects
 	if card.has("ward"):
 		var w: int = int(card["ward"])
 		player_ward += w
@@ -222,6 +229,10 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 		var h: int = int(card["heal"])
 		player_hp = mini(player_max_hp, player_hp + h)
 		result["events"].append({"type": "player_heal", "amount": h})
+	if bool(card.get("cleanse_bleed", false)) and player_bleed > 0:
+		var cured: int = player_bleed
+		player_bleed = 0
+		result["events"].append({"type": "player_cure_bleed", "amount": cured})
 	if card.has("clarity"):
 		var cl: int = int(card["clarity"])
 		player_clarity = mini(player_max_clarity, player_clarity + cl)
@@ -235,7 +246,6 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 		player_ink += ig
 		result["events"].append({"type": "player_ink", "amount": ig})
 
-	# Enemy effects
 	var targets: Array[int] = []
 	if target_mode == "ENEMY" and target_idx >= 0:
 		targets.append(target_idx)
@@ -268,9 +278,8 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 			result["events"].append({"type": "enemy_status", "idx": ti, "status": "EXPOSED", "amount": ex})
 
 	if used_might:
-		player_might = max(0, player_might - 1) if hits > 1 else 0
+		player_might = 0
 
-	# Mend a level-torn card back to hand (before moving current card to shredded!)
 	if card.has("mend_level"):
 		var mend_n: int = int(card["mend_level"])
 		for _m in range(mend_n):
@@ -282,11 +291,9 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 					draw_pile.append(restored)
 				result["events"].append({"type": "mended", "card_name": str(restored["name"])})
 
-	# Draw cards
 	if card.has("draw"):
 		draw_cards(int(card["draw"]))
 
-	# WEAR & TEAR — the heart of the game!
 	var wear: String = str(card.get("wear", "LEVEL"))
 	match wear:
 		"REUSABLE":
@@ -298,7 +305,6 @@ func play_card(hand_idx: int, target_idx: int = -1) -> Dictionary:
 			shredded_level.append(card)
 			cards_torn_this_run += 1
 
-	# Auto-ensure player always has fallback Scrap Scratch if completely dry
 	if hand.is_empty() and draw_pile.is_empty() and discard_pile.is_empty():
 		var emergency: Dictionary = GameDatabase.get_card("scrap_scratch")
 		emergency["uid"] = _uid_counter
@@ -327,7 +333,7 @@ func _damage_enemy(idx: int, raw_amount: int) -> Dictionary:
 		e["name"] = str(e.get("phase2_name", e["name"]))
 		e["subtitle"] = str(e.get("phase2_subtitle", e["subtitle"]))
 		e["texture"] = str(e.get("phase2_texture", e["texture"]))
-		e["ward"] = int(e["ward"]) + 10
+		e["ward"] = int(e["ward"]) + 12
 		e["bleed"] = 0
 		e["exposed"] = 0
 		e["intent_idx"] = 0
@@ -342,6 +348,7 @@ func _damage_enemy(idx: int, raw_amount: int) -> Dictionary:
 	return {
 		"type": "enemy_hit",
 		"idx": idx,
+		"name": str(e["name"]),
 		"damage": hp_loss,
 		"blocked": blocked,
 		"died": died,
@@ -352,15 +359,19 @@ func _damage_enemy(idx: int, raw_amount: int) -> Dictionary:
 func end_turn() -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 
-	# 1. Discard remaining unplayed cards in hand to draw cycle (NOT torn!)
 	while not hand.is_empty():
-		var c: Dictionary = hand.pop_back()
-		discard_pile.append(c)
+		discard_pile.append(hand.pop_back())
 
-	# 2. Bleed ticks on enemies + enemy turns
+	# Player Bleed tick before enemy acts
+	if player_bleed > 0 and player_hp > 0:
+		var pb: int = player_bleed
+		player_hp = maxi(0, player_hp - pb)
+		player_bleed = maxi(0, pb - 1)
+		actions.append({"type": "player_bleed_tick", "idx": -1, "damage": pb})
+
 	for i in range(enemies.size()):
 		var e: Dictionary = enemies[i]
-		if not bool(e["alive"]):
+		if not bool(e["alive"]) or player_hp <= 0:
 			continue
 		if int(e["bleed"]) > 0:
 			var bl: int = int(e["bleed"])
@@ -371,17 +382,16 @@ func end_turn() -> Array[Dictionary]:
 			if not bool(e["alive"]):
 				continue
 
-		# Execute telegraphed intent
 		var intent: Dictionary = e["intent"]
 		var itype: String = str(intent.get("type", "ATTACK"))
 		if intent.has("ward"):
 			var ew: int = int(intent["ward"])
 			e["ward"] = int(e["ward"]) + ew
-			actions.append({"type": "enemy_ward", "idx": i, "amount": ew})
+			actions.append({"type": "enemy_ward", "idx": i, "name": str(e["name"]), "amount": ew})
 		if intent.has("might"):
 			var em: int = int(intent["might"])
 			e["might"] = int(e["might"]) + em
-			actions.append({"type": "enemy_might", "idx": i, "amount": em})
+			actions.append({"type": "enemy_might", "idx": i, "name": str(e["name"]), "amount": em})
 		if intent.has("value") and int(intent["value"]) > 0:
 			var hits: int = int(intent.get("hits", 1))
 			for _h in range(hits):
@@ -397,22 +407,25 @@ func end_turn() -> Array[Dictionary]:
 				actions.append({
 					"type": "player_hit",
 					"idx": i,
+					"name": str(e["name"]),
 					"damage": hp_loss,
 					"blocked": blocked,
 					"itype": itype
 				})
+		if intent.has("bleed") and player_hp > 0:
+			var pbl: int = int(intent["bleed"])
+			player_bleed += pbl
+			actions.append({"type": "player_bleed_add", "idx": i, "name": str(e["name"]), "amount": pbl})
 		if intent.has("dread") and player_hp > 0:
 			var dr: int = int(intent["dread"])
 			player_clarity = maxi(0, player_clarity - dr)
-			actions.append({"type": "player_dread", "idx": i, "amount": dr})
+			actions.append({"type": "player_dread", "idx": i, "name": str(e["name"]), "amount": dr})
 
-		# Decay exposed & advance intent
 		if int(e["exposed"]) > 0:
 			e["exposed"] = maxi(0, int(e["exposed"]) - 1)
 		e["intent_idx"] = int(e["intent_idx"]) + 1
 		e["intent"] = _pick_intent(e)
 
-	# 3. Start next player turn if still alive & enemies remain
 	if player_hp > 0 and not living_enemy_indices().is_empty():
 		turn_number += 1
 		player_ward = 0
@@ -428,9 +441,8 @@ func _pick_intent(enemy: Dictionary) -> Dictionary:
 	if int(enemy.get("phase", 1)) == 2 and enemy.has("phase2_intents"):
 		list = enemy["phase2_intents"]
 	if list.is_empty():
-		return {"type": "ATTACK", "label": "Strike", "value": 5, "hits": 1}
-	var idx: int = int(enemy.get("intent_idx", 0)) % list.size()
-	return list[idx].duplicate(true)
+		return {"type": "ATTACK", "label": "Strike", "value": 6, "hits": 1}
+	return list[int(enemy.get("intent_idx", 0)) % list.size()].duplicate(true)
 
 
 func is_battle_won() -> bool:

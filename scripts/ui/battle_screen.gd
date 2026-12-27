@@ -5,6 +5,7 @@ extends Control
 signal battle_won
 signal battle_lost
 signal codex_requested
+signal guide_requested
 signal menu_requested
 signal modal_opened(modal: Control)
 
@@ -19,6 +20,7 @@ var _arena_base_pos: Vector2 = Vector2.ZERO
 var _arena_root: Control
 var _level_lbl: Label
 var _turn_lbl: Label
+var _feed_lbl: Label
 var _player_cutout: TextureRect
 var _player_shadow: TextureRect
 var _enemies_box: HBoxContainer
@@ -30,6 +32,8 @@ var _clarity_bar: ProgressBar
 var _clarity_lbl: Label
 var _ward_lbl: Label
 var _might_lbl: Label
+var _bleed_pill: PanelContainer
+var _bleed_lbl: Label
 var _ink_lbl: Label
 
 var _hand_box: HBoxContainer
@@ -90,13 +94,30 @@ func _build_ui() -> void:
 	turn_badge.add_child(_turn_lbl)
 	top_bar.add_child(turn_badge)
 
-	var top_spacer := Control.new()
-	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(top_spacer)
+	# Plain-English live action feed / tooltip bar inline in top_bar (zero overlap with enemies!)
+	var feed_panel := PanelContainer.new()
+	feed_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	feed_panel.add_theme_stylebox_override("panel", ScrapbookStyle.make_paper_box(Color(0.95, 0.91, 0.82, 0.92), ScrapbookStyle.INK_SOFT, 1, 5, 10, 4, false))
+	feed_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.add_child(feed_panel)
+	_feed_lbl = ScrapbookStyle.make_label("Tap any stat, badge, or card '?' for info.", 12, ScrapbookStyle.INK_SOFT)
+	_feed_lbl.clip_text = true
+	_feed_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	feed_panel.add_child(_feed_lbl)
+
+	var guide_btn := Button.new()
+	guide_btn.text = "GUIDE"
+	guide_btn.custom_minimum_size = Vector2(92, 36)
+	ScrapbookStyle.style_button(guide_btn, ScrapbookStyle.TEAL, ScrapbookStyle.TEAL_BRIGHT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, 6, 12, 5)
+	guide_btn.pressed.connect(func() -> void:
+		AudioManager.play("page_turn", -6.0)
+		guide_requested.emit()
+	)
+	top_bar.add_child(guide_btn)
 
 	var codex_btn := Button.new()
 	codex_btn.text = "CODEX"
-	codex_btn.custom_minimum_size = Vector2(96, 36)
+	codex_btn.custom_minimum_size = Vector2(92, 36)
 	ScrapbookStyle.style_button(codex_btn, ScrapbookStyle.PARCHMENT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, ScrapbookStyle.INK, 6, 12, 5)
 	codex_btn.pressed.connect(func() -> void:
 		AudioManager.play("page_turn", -6.0)
@@ -106,7 +127,7 @@ func _build_ui() -> void:
 
 	var menu_btn := Button.new()
 	menu_btn.text = "TITLE"
-	menu_btn.custom_minimum_size = Vector2(88, 36)
+	menu_btn.custom_minimum_size = Vector2(84, 36)
 	ScrapbookStyle.style_button(menu_btn, ScrapbookStyle.PARCHMENT_DARK, ScrapbookStyle.PARCHMENT, ScrapbookStyle.INK, ScrapbookStyle.INK, 6, 12, 5)
 	menu_btn.pressed.connect(func() -> void:
 		AudioManager.play("card_tap", -6.0)
@@ -206,25 +227,39 @@ func _build_ui() -> void:
 	_clarity_bar.add_theme_stylebox_override("fill", ScrapbookStyle.make_paper_box(ScrapbookStyle.TEAL_BRIGHT, ScrapbookStyle.INK, 0, 3, 0, 0, false))
 	cl_v.add_child(_clarity_bar)
 
-	# Ward & Might pills
+	# Ward, Might, Bleed & Ink pills (ALL tappable for instant plain-English tooltips!)
 	var w_pill := PanelContainer.new()
 	w_pill.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(ScrapbookStyle.BRASS, 10, 12, 4))
 	_ward_lbl = ScrapbookStyle.make_label("WARD 0", 13, ScrapbookStyle.CREAM)
 	w_pill.add_child(_ward_lbl)
+	_bind_tip(w_pill, "WARD: Temporary shield blocking incoming damage before HP. Resets next turn.")
 	mh.add_child(w_pill)
 
 	var m_pill := PanelContainer.new()
 	m_pill.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(ScrapbookStyle.GOLD, 10, 12, 4))
 	_might_lbl = ScrapbookStyle.make_label("MIGHT +0", 13, ScrapbookStyle.INK)
 	m_pill.add_child(_might_lbl)
+	_bind_tip(m_pill, "MIGHT: Bonus damage added to EVERY hit of your NEXT attack card! Great with Paper Cut Flurry.")
 	mh.add_child(m_pill)
+
+	_bleed_pill = PanelContainer.new()
+	_bleed_pill.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(Color("7A1E24"), 10, 10, 4))
+	_bleed_lbl = ScrapbookStyle.make_label("BLD 0", 12, ScrapbookStyle.CREAM)
+	_bleed_pill.add_child(_bleed_lbl)
+	_bleed_pill.visible = false
+	_bind_tip(_bleed_pill, "BLEED: You lose this much HP at End Turn, then it drops by 1. Cure with Binding Salve!")
+	mh.add_child(_bleed_pill)
 
 	# Ink orb badge
 	var ink_pill := PanelContainer.new()
-	ink_pill.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(ScrapbookStyle.INK, 14, 16, 4))
-	_ink_lbl = ScrapbookStyle.make_label("INK 3/3", 16, ScrapbookStyle.TEAL_BRIGHT)
+	ink_pill.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(ScrapbookStyle.INK, 14, 14, 4))
+	_ink_lbl = ScrapbookStyle.make_label("INK 3/3", 15, ScrapbookStyle.TEAL_BRIGHT)
 	ink_pill.add_child(_ink_lbl)
+	_bind_tip(ink_pill, "INK: Energy per turn to play cards. Refills to 3 each turn when you END TURN.")
 	mh.add_child(ink_pill)
+
+	_bind_tip(hp_v, "HP: Your health. Survive all 3 Stages! Ward absorbs damage before HP.")
+	_bind_tip(cl_v, "CLARITY: Your sanity. Dread lowers it. At 0 you are FRAYED (+30% incoming damage!).")
 
 	_hint_lbl = ScrapbookStyle.make_label("Tap a Sigil to select", 13, ScrapbookStyle.INK_SOFT)
 	_hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -329,6 +364,7 @@ func _rebuild_enemies() -> void:
 		var w := EnemyCutoutWidget.new()
 		w.setup(_state.enemies[i], i, is_boss_layout)
 		w.enemy_clicked.connect(_on_enemy_clicked)
+		w.intent_info_requested.connect(_show_tip)
 		_enemies_box.add_child(w)
 		_enemy_widgets.append(w)
 	var living: Array[int] = _state.living_enemy_indices()
@@ -351,6 +387,8 @@ func _refresh_all() -> void:
 
 	_ward_lbl.text = "WARD %d" % _state.player_ward
 	_might_lbl.text = "MIGHT +%d" % _state.player_might
+	_bleed_pill.visible = _state.player_bleed > 0
+	_bleed_lbl.text = "BLD %d" % _state.player_bleed
 	_ink_lbl.text = "INK %d/%d" % [_state.player_ink, _state.player_max_ink]
 
 	_draw_btn.text = "FOLIO\n%d LEFT" % (_state.draw_pile.size() + _state.discard_pile.size())
@@ -469,8 +507,9 @@ func _cast_selected_card() -> void:
 		AudioManager.play("card_tap", -4.0)
 		Juice.vibrate(20)
 
-	# Process visual feedback for every combat event
+	# Process visual feedback & plain-English live feed for every combat event
 	var events: Array = res.get("events", [])
+	var feed_parts: Array[String] = []
 	var player_pos := _player_cutout.global_position + _player_cutout.size * 0.5
 	for ev in events:
 		match str(ev.get("type", "")):
@@ -478,20 +517,30 @@ func _cast_selected_card() -> void:
 				AudioManager.play("ward", -5.0)
 				Juice.spawn_burst(self, player_pos, ScrapbookStyle.BRASS_BRIGHT, 14, 70, 200, 120, 4, 8, 0.55)
 				Juice.spawn_popup(self, player_pos + Vector2(0, -30), "+%d WARD" % int(ev["amount"]), ScrapbookStyle.BRASS_BRIGHT, 24)
+				feed_parts.append("+%d Ward" % int(ev["amount"]))
 			"player_heal":
 				AudioManager.play("support", -5.0)
 				Juice.spawn_popup(self, player_pos + Vector2(0, -56), "+%d HP" % int(ev["amount"]), ScrapbookStyle.TEAL_BRIGHT, 24)
+				feed_parts.append("+%d HP" % int(ev["amount"]))
+			"player_cure_bleed":
+				AudioManager.play("support", -4.5)
+				Juice.spawn_popup(self, player_pos + Vector2(20, -30), "BLEED CURED!", ScrapbookStyle.TEAL_BRIGHT, 22)
+				feed_parts.append("Bleed cured")
 			"player_clarity":
 				AudioManager.play("support", -5.5)
 				Juice.spawn_popup(self, player_pos + Vector2(20, -80), "+%d CLARITY" % int(ev["amount"]), ScrapbookStyle.GOLD_BRIGHT, 22)
+				feed_parts.append("+%d Clarity" % int(ev["amount"]))
 			"player_might":
 				Juice.spawn_popup(self, player_pos + Vector2(-10, -10), "+%d MIGHT" % int(ev["amount"]), ScrapbookStyle.GOLD_BRIGHT, 22)
+				feed_parts.append("+%d Might" % int(ev["amount"]))
 			"player_ink":
 				AudioManager.play("support", -5.0)
 				Juice.spawn_popup(self, player_pos + Vector2(0, 20), "+%d INK" % int(ev["amount"]), ScrapbookStyle.TEAL_BRIGHT, 24)
+				feed_parts.append("+%d Ink" % int(ev["amount"]))
 			"mended":
 				AudioManager.play("support", -4.0)
 				Juice.spawn_popup(self, hand_pos + Vector2(0, -70), "MENDED: %s" % str(ev["card_name"]), ScrapbookStyle.TEAL_BRIGHT, 22)
+				feed_parts.append("Mended %s" % str(ev["card_name"]))
 			"enemy_hit":
 				var ei: int = int(ev["idx"])
 				var epos := _get_enemy_center(ei)
@@ -505,17 +554,24 @@ func _cast_selected_card() -> void:
 						Juice.hitstop(get_tree(), 0.048, 0.08)
 					if ei < _enemy_widgets.size():
 						_enemy_widgets[ei].play_hit_recoil()
+					feed_parts.append("Hit %s for %d" % [str(ev.get("name", "foe")), dmg])
 				else:
 					Juice.spawn_popup(self, epos, "BLOCKED", ScrapbookStyle.BRASS_BRIGHT, 22)
+					feed_parts.append("%s blocked" % str(ev.get("name", "foe")))
 				if bool(ev.get("died", false)):
 					Juice.spawn_paper_tear(self, epos, ScrapbookStyle.INK, true)
 					Juice.spawn_popup(self, epos + Vector2(0, -45), "SHREDDED!", ScrapbookStyle.GOLD_BRIGHT, 28, 84.0)
+					feed_parts.append("DEFEATED!")
 			"enemy_status":
 				var si: int = int(ev["idx"])
 				var spos := _get_enemy_center(si)
 				Juice.spawn_popup(self, spos + Vector2(20, -28), "+%d %s" % [int(ev["amount"]), str(ev["status"])], ScrapbookStyle.DREAD.lightened(0.4), 20)
+				feed_parts.append("+%d %s" % [int(ev["amount"]), str(ev["status"])])
 
-	# Boss Phase 2 dramatic shift!
+	if not feed_parts.is_empty():
+		_show_tip("%s → %s" % [str(card_preview.get("name", "Sigil")), ", ".join(feed_parts)])
+
+	# Boss Phase 2 dramatic shift (dynamic name for ALL 3 Stage Bosses!)
 	if bool(res.get("phase2_triggered", false)):
 		AudioManager.play("phase_shift", -1.5)
 		Juice.hitstop(get_tree(), 0.09, 0.05)
@@ -526,7 +582,8 @@ func _cast_selected_card() -> void:
 		Juice.spawn_burst(self, bpos, ScrapbookStyle.TEAL_BRIGHT, 28, 120, 380, 200, 5, 11, 0.9)
 		if not _enemy_widgets.is_empty():
 			_enemy_widgets[0].play_phase2_flash()
-		_show_banner("PHASE II: THE UNBOUND FOLIO\n" + str(res.get("phase2_line", "")), ScrapbookStyle.CRIMSON, 2.8)
+		var p2_title: String = str(_state.enemies[0].get("name", "PHASE II")).to_upper()
+		_show_banner("PHASE II: %s\n%s" % [p2_title, str(res.get("phase2_line", ""))], ScrapbookStyle.CRIMSON, 2.8)
 
 	_refresh_all()
 
@@ -560,37 +617,51 @@ func _on_end_turn_pressed() -> void:
 			if not is_instance_valid(self):
 				return
 			match atype:
+				"player_bleed_tick":
+					Juice.spawn_popup(self, player_pos + Vector2(0, -16), "BLEED -%d" % int(act["damage"]), Color("C8373B"), 24)
+					_show_tip("Your Bleed dealt %d HP damage!" % int(act["damage"]))
+					_flash_player()
 				"enemy_hit":
 					if str(act.get("source", "")) == "BLEED":
 						var bpos := _get_enemy_center(ei)
 						Juice.spawn_popup(self, bpos, "BLEED -%d" % int(act["damage"]), ScrapbookStyle.CRIMSON_BRIGHT, 22)
 						if ei < _enemy_widgets.size():
 							_enemy_widgets[ei].play_hit_recoil()
+						_show_tip("%s bled for %d dmg." % [str(act.get("name", "Enemy")), int(act["damage"])])
 				"enemy_ward":
 					var wpos := _get_enemy_center(ei)
 					AudioManager.play("ward", -7.0)
 					Juice.spawn_popup(self, wpos, "+%d WARD" % int(act["amount"]), ScrapbookStyle.BRASS_BRIGHT, 22)
+					_show_tip("%s gained %d Ward." % [str(act.get("name", "Enemy")), int(act["amount"])])
 				"enemy_might":
 					var mpos := _get_enemy_center(ei)
 					Juice.spawn_popup(self, mpos + Vector2(0, -28), "MGT +%d" % int(act["amount"]), ScrapbookStyle.GOLD_BRIGHT, 20)
+					_show_tip("%s gained +%d Might (stronger attacks!)." % [str(act.get("name", "Enemy")), int(act["amount"])])
 				"player_hit":
 					if ei < _enemy_widgets.size():
 						_enemy_widgets[ei].play_lunge()
 					var dmg: int = int(act["damage"])
+					var blk: int = int(act["blocked"])
 					if dmg > 0:
 						AudioManager.play("hit_heavy", -3.0)
 						Juice.vibrate(52)
 						_add_shake(0.45)
 						Juice.spawn_burst(self, player_pos, ScrapbookStyle.CRIMSON, 16, 90, 260, 460, 4, 8, 0.55)
 						Juice.spawn_popup(self, player_pos, "-%d" % dmg, ScrapbookStyle.CRIMSON_BRIGHT, 32)
+						_show_tip("%s hit you for %d HP (Ward blocked %d)." % [str(act.get("name", "Enemy")), dmg, blk])
 						_flash_player()
 					else:
 						AudioManager.play("ward", -5.0)
 						Juice.spawn_popup(self, player_pos, "WARDED!", ScrapbookStyle.BRASS_BRIGHT, 24)
+						_show_tip("Your Ward blocked %d dmg from %s!" % [blk, str(act.get("name", "Enemy"))])
+				"player_bleed_add":
+					Juice.spawn_popup(self, player_pos + Vector2(-24, -40), "+%d BLEED" % int(act["amount"]), Color("A9282B"), 22)
+					_show_tip("%s inflicted %d Bleed on you!" % [str(act.get("name", "Enemy")), int(act["amount"])])
 				"player_dread":
 					AudioManager.play("dread", -5.0)
 					Juice.vibrate(40)
 					Juice.spawn_popup(self, player_pos + Vector2(0, -48), "DREAD -%d" % int(act["amount"]), ScrapbookStyle.DREAD.lightened(0.45), 24)
+					_show_tip("%s drained %d Clarity (Dread)!" % [str(act.get("name", "Enemy")), int(act["amount"])])
 		)
 		delay_step += 0.24
 
@@ -659,6 +730,21 @@ func _on_card_lore_requested(card_data: Dictionary) -> void:
 	var modal := CodexModal.new()
 	modal.show_card_lore(card_data)
 	modal_opened.emit(modal)
+
+
+func _bind_tip(node: Control, tip: String) -> void:
+	node.mouse_filter = Control.MOUSE_FILTER_STOP
+	node.mouse_default_cursor_shape = Control.CURSOR_HELP
+	node.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			AudioManager.play("card_tap", -7.0)
+			_show_tip(tip)
+	)
+
+
+func _show_tip(text: String) -> void:
+	if is_instance_valid(_feed_lbl):
+		_feed_lbl.text = text
 
 
 func _process(delta: float) -> void:

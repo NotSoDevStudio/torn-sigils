@@ -1,13 +1,13 @@
 class_name StoryData
 extends RefCounted
-## Visual Novel scenes, branching choices, and deep Sigil Lore Codex entries.
+## Complete 3-Stage storyline, branching prologue/finale choices, and 8-entry deep Lore Codex.
 
 const LORE_CODEX: Array = [
 	{
 		"id": "origin_fold",
 		"title": "I. The Fold",
 		"era": "Entry 001",
-		"body": "You did not die—you slipped between two drafts of reality. The Fold is a scrapbook of forgotten worlds, stitched together by three nameless Elder Authors. Here, steel rusts into graphite and fire fades to chalk. Only ink binds."
+		"body": "You did not die—you slipped between two drafts of reality. The Fold is a scrapbook of forgotten worlds, stitched by three Elder Authors. Here, steel rusts into graphite and fire fades to chalk. Only ink binds."
 	},
 	{
 		"id": "origin_ink",
@@ -19,31 +19,37 @@ const LORE_CODEX: Array = [
 		"id": "origin_tear",
 		"title": "III. The Law of Tearing",
 		"era": "Entry 003",
-		"body": "A sentence spoken too carelessly loses its teeth. Every cast rips the fibers of the card—scattering it to the Shredded Pile until the skirmish closes. Stronger Elder Sigils burn down to Ash and refuse to return until stitched at a sanctuary."
+		"body": "A sentence spoken carelessly loses its teeth. Every cast rips the card into the Shredded Pile until the skirmish closes. Gold-sealed Elder Sigils burn to Stage Ash and refuse to return until stitched at a sanctuary."
 	},
 	{
 		"id": "author_scribe",
 		"title": "IV. The Pale Scribe",
 		"era": "Elder Author I",
-		"body": "First of the Three. The Pale Scribe wrote clean borders, geometry, and silence. Its teal-ink Sigils sharpen Clarity and mend crooked seams—yet even the Scribe feared what crept inside the white margins."
+		"body": "Ruler of Stage I. The Pale Scribe wrote clean borders, geometry, and silence. Its teal-ink Sigils sharpen Clarity and mend crooked seams—yet even the Scribe feared what crept inside the white margins."
 	},
 	{
 		"id": "author_crimson",
 		"title": "V. The Crimson Binder",
 		"era": "Elder Author II",
-		"body": "Whenever a page threatened to escape the book, the Binder poured hot wax over the seam and pressed a brass crest until it cooled. Its crimson cards bleed steadily and defend without flinching."
+		"body": "Ruler of Stage II. Whenever a page threatened to escape the book, the Binder poured hot wax over the seam and sewed it shut. Its cards defend harshly and bleed without mercy."
 	},
 	{
 		"id": "author_watcher",
 		"title": "VI. The Hollow Watcher",
 		"era": "Elder Author III",
-		"body": "Neither wrote nor bound—only stared until the ink shivered apart. The gold-sealed Ritual cards carry the Watcher's gaze: devastating enough to break a god's mask, violent enough to tear across the entire Stage."
+		"body": "Ruler of Stage III. Neither wrote nor bound—only stared until the ink shivered apart. Its gold-sealed Ritual cards crack gods open, yet burn your Folio down to Ash."
 	},
 	{
 		"id": "elder_oath",
 		"title": "VII. The First Signature",
 		"era": "Secret Margin",
-		"body": "Rumors whisper that the Archivist of Ash was once a traveler like you who stayed long enough to finish Stage III. Every victory leaves a tiny thread of your handwriting in the spine."
+		"body": "The Archivist of Ash was once a traveler like you who stayed long enough to finish Stage III. Every victory leaves a tiny thread of your handwriting inside the spine."
+	},
+	{
+		"id": "final_truth",
+		"title": "VIII. The Blank Page",
+		"era": "Final Truth",
+		"body": "The Fold was never a prison. It was an unfinished novel waiting for one stubborn human with spectacles, a dip pen, and enough courage to decide whether to close the book—or keep writing."
 	}
 ]
 
@@ -53,22 +59,24 @@ const SCENES: Dictionary = {
 		"title": "Prologue — Waking in the Fold",
 		"slides": [
 			{
-				"speaker": "NARRATOR",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_intro_1",
 				"portrait": "res://assets/art/player_cutout.png",
 				"side": "left",
-				"text": "The sky above you smells of warm glue and old rain. Pages the size of cathedrals drift lazily across sepia darkness, pinned by brass stars."
+				"text": "\"Okay... this isn't my desk. Why does the sky smell like warm glue and old rain? And why are those stars pinned in with brass tacks?\""
 			},
 			{
-				"speaker": "THE FOLIO",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_intro_2",
 				"portrait": "res://assets/art/player_cutout.png",
 				"side": "left",
-				"text": "A stitched book tightens around your wrist. Inside sit eleven torn scraps of testimony—Sigils. In this realm, weapons are meaningless. Only what is written—and ripped—holds power."
+				"text": "\"A twine-bound scrapbook? Wait—eleven torn cards are tucked inside. Every time I touch one, something whispers how to hurt the monsters here.\""
 			},
 			{
 				"speaker": "THE FOLIO",
 				"portrait": "res://assets/art/enemy_paper_moth.png",
 				"side": "right",
-				"text": "Something with newsprint wings unpins itself from the margin ahead. Before it strikes, you spot two loose anomalies tucked inside your cover...",
+				"text": "A Paper Moth unpins itself from the margin. Before it strikes, two loose anomalies flutter from your cover...",
 				"choices": [
 					{
 						"label": "Read the Torn Margin Note  (+2 Max Clarity, unlock lore)",
@@ -85,76 +93,194 @@ const SCENES: Dictionary = {
 		]
 	},
 	"after_level_1": {
-		"title": "Chapter I-2 — Dust of Wings",
+		"title": "Stage I-2 — Dust of Wings",
 		"slides": [
 			{
-				"speaker": "NARRATOR",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s1_l1_win",
 				"portrait": "res://assets/art/player_cutout.png",
 				"side": "left",
-				"text": "The Paper Moth flattens back into dry confetti. Every Sigil you tore flutters back together slowly—except the heavy gold dust of any Elder card, which still lingers in Ash."
+				"text": "\"Phew... it flattened right back into dry confetti. Better watch my Ward and Clarity next time—the Ink Scribe ahead looks way meaner.\""
 			},
 			{
 				"speaker": "THE FOLIO",
 				"portrait": "res://assets/art/enemy_ink_scribe.png",
 				"side": "right",
-				"text": "\"Every time you tear a card, the Fold remembers your grip,\" a quill scratches nearby. Ahead, the Margin Choir tunes a cracked brass bell..."
+				"text": "Two shadows step from the gutter: an Ink Scribe dripping Bleed, and a Bell-Tongued Scrap waiting to rattle your Clarity."
 			}
 		]
 	},
 	"after_level_2": {
-		"title": "Chapter I-3 — The Quiet Gutter",
+		"title": "Stage I-3 — The Quiet Gutter",
 		"slides": [
 			{
-				"speaker": "NARRATOR",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s1_l2_win",
 				"portrait": "res://assets/art/player_cutout.png",
 				"side": "left",
-				"text": "Ink puddles settle into calm mirror pools. Between the dead scraps lies a fragment signed by the Crimson Binder—warning that Stage I's vault is guarded by living wax."
+				"text": "\"My hands are shaking, but I'm learning their rhythm. Every enemy telegraphs its next move right above its head—I just need to read before I tear.\""
 			},
 			{
 				"speaker": "THE FOLIO",
 				"portrait": "res://assets/art/enemy_wax_warden.png",
 				"side": "right",
-				"text": "Heavy brass chains drag across parchment. The Waxbound Warden refuses to let unindexed travelers reach the Archivist's desk."
+				"text": "Chains drag across ruled paper. The Waxbound Warden guards the desk of Stage I's ruler."
 			}
 		]
 	},
-	"before_boss": {
-		"title": "Final Page — The Archivist's Desk",
+	"before_boss_1": {
+		"title": "Stage I Boss — The Archivist's Desk",
 		"slides": [
 			{
 				"speaker": "ARCHIVIST OF ASH",
 				"portrait": "res://assets/art/boss_archivist_p1.png",
 				"side": "right",
-				"text": "\"Eleven scraps, stitched by shaking hands. Curious. Did you never wonder who cut the first deck so cleanly—or why every fight ends with paper in pieces?\""
+				"text": "\"Eleven scraps, stitched by shaking hands. Did you never wonder who cut the first deck so cleanly—or why every fight ends in torn paper?\""
 			},
 			{
-				"speaker": "ARCHIVIST OF ASH",
-				"portrait": "res://assets/art/boss_archivist_p1.png",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_boss1_intro",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"I didn't ask to fall into your book. If the only language you respect is Sigils—then let's see how yours hold up.\""
+			}
+		]
+	},
+	"stage_1_clear": {
+		"title": "Stage II — The Crimson Binder's Loom",
+		"slides": [
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s1_clear",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Wait—that wasn't the exit! Turning the Archivist's page just dropped me deeper into red thread and hot sealing wax...\""
+			},
+			{
+				"speaker": "THE FOLIO",
+				"portrait": "res://assets/art/enemy_needle_imp.png",
 				"side": "right",
-				"text": "\"I am the Curator of Stage I. Show me which Sigils you chose to spare... and which ones you were foolish enough to tear.\""
+				"text": "Stage II begins. Here rules the Crimson Binder, whose tailors and hounds shred carelessly exposed flesh with Bleed."
+			}
+		]
+	},
+	"after_level_2_1": {
+		"title": "Stage II-2 — The Wax Kennels",
+		"slides": [
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s2_l1_win",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Those scissors were way too close to my scarf. Hold on—are those... dogs folded out of envelopes?\""
+			},
+			{
+				"speaker": "THE FOLIO",
+				"portrait": "res://assets/art/enemy_wax_hound.png",
+				"side": "right",
+				"text": "An Envelope Hound snaps its brass jaw. Keep Ward high and cure Bleed before it stacks!"
+			}
+		]
+	},
+	"before_boss_2": {
+		"title": "Stage II Boss — The Crimson Loom",
+		"slides": [
+			{
+				"speaker": "THE CRIMSON BINDER",
+				"portrait": "res://assets/art/boss_crimson_binder.png",
+				"side": "right",
+				"text": "\"So much messy tearing! Come closer, little traveler—I will sew every loose page shut with red yarn.\""
+			},
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_boss2_intro",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Try it. I've got a notebook full of teeth and a very sharp pen.\""
+			}
+		]
+	},
+	"stage_2_clear": {
+		"title": "Stage III — The Hollow Watcher's Spine",
+		"slides": [
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s2_clear",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Two Elder Authors down... one left. It's cold up here near the spine. Even the margins feel like they're blinking at me.\""
+			},
+			{
+				"speaker": "THE FOLIO",
+				"portrait": "res://assets/art/enemy_eye_lantern.png",
+				"side": "right",
+				"text": "Final Stage: The Hollow Watcher's Spine. Protect your Clarity—falling Frayed here is lethal."
+			}
+		]
+	},
+	"after_level_3_1": {
+		"title": "Stage III-2 — The Last Margin",
+		"slides": [
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_s3_l1_win",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Almost there. Just one more guard post between me and the thing that wrote this whole nightmare.\""
+			},
+			{
+				"speaker": "THE FOLIO",
+				"portrait": "res://assets/art/enemy_wax_warden.png",
+				"side": "right",
+				"text": "An Envelope Hound and a Waxbound Warden stand shoulder to shoulder. Spend your Sigils wisely."
+			}
+		]
+	},
+	"before_boss_3": {
+		"title": "Final Boss — The Spine of All Pages",
+		"slides": [
+			{
+				"speaker": "THE HOLLOW WATCHER",
+				"portrait": "res://assets/art/boss_hollow_watcher.png",
+				"side": "right",
+				"text": "\"Three chapters you have wandered. Count the shreds behind you. Tell me—did you ever realize you were writing your own ending?\""
+			},
+			{
+				"speaker": "TRAVELER",
+				"voice_id": "mc_boss3_intro",
+				"portrait": "res://assets/art/player_cutout.png",
+				"side": "left",
+				"text": "\"Then it's time to tear the final page. Let's finish this!\""
 			}
 		]
 	},
 	"epilogue": {
-		"title": "Stage I Complete — Signed in Ash",
+		"title": "Ending — The Blank Page",
 		"slides": [
 			{
 				"speaker": "NARRATOR",
-				"portrait": "res://assets/art/boss_archivist_p2.png",
+				"portrait": "res://assets/art/boss_hollow_watcher_p2.png",
 				"side": "right",
-				"text": "The fractured astrolabe stops spinning. Dozens of golden eyes blink shut like lanterns blown out at dawn, collapsing into neat, numbered leaves."
+				"text": "The concentric rings crack and drift like dry leaves. Silence fills the Fold for the first time since you arrived. One blank cream page remains beneath your pen."
 			},
 			{
-				"speaker": "THE FOLIO",
+				"speaker": "TRAVELER",
+				"voice_id": "mc_epilogue",
 				"portrait": "res://assets/art/player_cutout.png",
 				"side": "left",
-				"text": "A fresh bookmark slides beneath your thumb—warm, crimson, and faintly glowing with spectral teal. Beneath Stage I's title, a line now reads in your handwriting..."
-			},
-			{
-				"speaker": "NARRATOR",
-				"portrait": "res://assets/art/player_cutout.png",
-				"side": "left",
-				"text": "\"To survive the Fold, spend the right story at the right moment.\" Stage I is cleared—check the Lore Codex to read every discovered origin."
+				"text": "\"The book is open... and nobody else is holding the pen anymore. What should I do with the last page?\"",
+				"choices": [
+					{
+						"label": "Sign Your Name  (Ending A: New Author of the Fold)",
+						"branch": "ending_author",
+						"bonus": {"lore": "final_truth"}
+					},
+					{
+						"label": "Tear Out the Last Page  (Ending B: Wake Up Home)",
+						"branch": "ending_wake",
+						"bonus": {"lore": "final_truth"}
+					}
+				]
 			}
 		]
 	}

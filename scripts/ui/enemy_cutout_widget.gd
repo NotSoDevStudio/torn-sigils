@@ -3,6 +3,7 @@ extends Control
 ## Animated paper-cutout enemy figurine with masking tape, idle wobble, intent badge, HP/Ward/status chips.
 
 signal enemy_clicked(slot_idx: int)
+signal intent_info_requested(tip: String)
 
 var slot_idx: int = 0
 var enemy_data: Dictionary = {}
@@ -63,7 +64,7 @@ func _build_ui(is_boss_layout: bool) -> void:
 	# Cutout stage area
 	var stage := Control.new()
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stage.custom_minimum_size = Vector2(0, 260 if is_boss_layout else 200)
+	stage.custom_minimum_size = Vector2(0, 210 if is_boss_layout else 190)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(stage)
 
@@ -203,6 +204,10 @@ func refresh(data: Dictionary, targeted: bool) -> void:
 		"ATTACK":
 			txt = ("ATK %d×%d" % [val, hits]) if hits > 1 else ("ATK %d" % val)
 			badge_col = ScrapbookStyle.CRIMSON
+		"BLEED_ATK":
+			var bl_amt: int = int(intent.get("bleed", 2))
+			txt = ("ATK %d×%d · BLD %d" % [val, hits, bl_amt]) if hits > 1 else ("ATK %d · BLD %d" % [val, bl_amt])
+			badge_col = Color("7A1E24")
 		"DREAD_ATK":
 			txt = "ATK %d · DRD %d" % [val, int(intent.get("dread", 2))]
 			badge_col = ScrapbookStyle.DREAD
@@ -217,6 +222,9 @@ func refresh(data: Dictionary, targeted: bool) -> void:
 
 	_intent_lbl.text = txt
 	_intent_panel.add_theme_stylebox_override("panel", ScrapbookStyle.make_seal_box(badge_col, 12, 12, 4))
+	_intent_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not _intent_panel.gui_input.is_connected(_on_intent_gui_input):
+		_intent_panel.gui_input.connect(_on_intent_gui_input)
 
 	if targeted:
 		_frame_panel.add_theme_stylebox_override("panel", ScrapbookStyle.make_paper_box(Color(0.95, 0.86, 0.56, 0.22), ScrapbookStyle.GOLD_BRIGHT, 3, 14, 4, 4, false))
@@ -268,6 +276,30 @@ func play_phase2_flash() -> void:
 	tw.set_parallel(true)
 	tw.tween_property(_sprite, "modulate", Color.WHITE, 0.55)
 	tw.tween_property(_sprite, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC)
+
+
+func _on_intent_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		var intent: Dictionary = enemy_data.get("intent", {})
+		var nm: String = str(enemy_data.get("name", "Enemy"))
+		var lbl: String = str(intent.get("label", "Action"))
+		var itype: String = str(intent.get("type", "ATTACK"))
+		var e_m: int = int(enemy_data.get("might", 0))
+		var v: int = int(intent.get("value", 0)) + e_m
+		var h: int = int(intent.get("hits", 1))
+		var msg: String = "%s intends %s: " % [nm, lbl]
+		if v > 0:
+			msg += ("deals %d×%d dmg" % [v, h]) if h > 1 else ("deals %d dmg" % v)
+		if intent.has("ward"):
+			msg += (" · +%d Ward" % int(intent["ward"]))
+		if intent.has("might"):
+			msg += (" · +%d Might" % int(intent["might"]))
+		if intent.has("bleed"):
+			msg += (" · +%d Bleed/turn" % int(intent["bleed"]))
+		if intent.has("dread"):
+			msg += (" · -%d Clarity (Dread)" % int(intent["dread"]))
+		intent_info_requested.emit(msg)
 
 
 func _gui_input(event: InputEvent) -> void:

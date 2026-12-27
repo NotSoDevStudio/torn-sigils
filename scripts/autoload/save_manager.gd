@@ -6,6 +6,8 @@ const SAVE_PATH: String = "user://torn_sigils_save.json"
 var data: Dictionary = {
 	"haptics": true,
 	"sfx": true,
+	"tutorial_seen": false,
+	"highest_stage": 1,
 	"best_wins": 0,
 	"runs_attempted": 0,
 	"unlocked_lore": ["origin_fold", "origin_ink"],

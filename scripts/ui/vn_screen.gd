@@ -150,6 +150,10 @@ func _show_slide() -> void:
 	_body_lbl.text = ""
 	_shown_chars = 0.0
 	_typing = true
+	AudioManager.stop_voice()
+	var vid: String = str(slide.get("voice_id", ""))
+	if vid != "":
+		AudioManager.play_voice(vid)
 
 	var ppath: String = str(slide.get("portrait", ""))
 	var side: String = str(slide.get("side", "left"))

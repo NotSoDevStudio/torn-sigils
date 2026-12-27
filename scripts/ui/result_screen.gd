@@ -37,14 +37,14 @@ func setup(won: bool, state: CombatState) -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(v)
 
-	var title := ScrapbookStyle.make_label("STAGE I CLEARED" if won else "FOLIO SHREDDED", 34, accent)
+	var title := ScrapbookStyle.make_label("ALL THREE STAGES CLEARED" if won else "FOLIO SHREDDED", 31, accent)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
 	var sub := ScrapbookStyle.make_label(
-		"The Archivist of Ash lies bound in neat leaves. Your signature now glimmers inside the Fold."
+		"All three Elder Authors lie bound in calm ink. Your handwriting now echoes through the Fold."
 		if won else
-		"Your last scrap tore away into sepia dust—yet the Fold remembers every Sigil you read.",
+		"Your last scrap tore away into sepia dust—read the Guide, rotate Ward & Clarity, and try again!",
 		16,
 		ScrapbookStyle.INK_SOFT
 	)

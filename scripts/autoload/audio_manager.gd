@@ -6,6 +6,7 @@ const SAMPLE_RATE: int = 22050
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
+var _voice_player: AudioStreamPlayer
 var _enabled: bool = true
 
 
@@ -14,6 +15,8 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_pool.append(p)
+	_voice_player = AudioStreamPlayer.new()
+	add_child(_voice_player)
 	if DisplayServer.get_name() == "headless":
 		return
 	_build_streams()
@@ -25,6 +28,27 @@ func set_enabled(enabled: bool) -> void:
 
 func is_enabled() -> bool:
 	return _enabled
+
+
+func play_voice(voice_id: String) -> bool:
+	if not _enabled or voice_id == "" or DisplayServer.get_name() == "headless":
+		return false
+	var path: String = "res://assets/voice/%s.wav" % voice_id
+	if not ResourceLoader.exists(path):
+		return false
+	var stream: AudioStream = load(path)
+	if stream == null:
+		return false
+	_voice_player.stop()
+	_voice_player.stream = stream
+	_voice_player.volume_db = 0.0
+	_voice_player.play()
+	return true
+
+
+func stop_voice() -> void:
+	if is_instance_valid(_voice_player):
+		_voice_player.stop()
 
 
 func play(sfx_name: String, volume_db: float = -4.0, pitch_variance: float = 0.06) -> void:
