@@ -70,6 +70,7 @@ func _build_ui() -> void:
 				_slide_idx = slides.find(s)
 				_show_slide()
 				return
+		AudioManager.stop_voice()
 		AudioManager.play("page_turn", -6.0)
 		scene_finished.emit(_chosen_bonus)
 	)

@@ -8,10 +8,10 @@
 
 ## Download (Android APK)
 
-- **Latest Release:** [`v0.2.0-alpha`](https://github.com/NotSoDevStudio/torn-sigils/releases/tag/v0.2.0-alpha)
-- **Direct APK Download (v0.2.0):** [`torn_sigils_v0.2.0_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/raw/apk-releases/releases/v0.2.0-alpha/torn_sigils_v0.2.0_debug.apk) (`35 MB` · `arm64-v8a` · Android 7.0+ / API 24+)
+- **Latest Release:** [`v0.2.1-alpha`](https://github.com/NotSoDevStudio/torn-sigils/releases/tag/v0.2.1-alpha)
+- **Direct APK Download (v0.2.1 — Voiced):** [`torn_sigils_v0.2.1_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/raw/apk-releases/releases/v0.2.1-alpha/torn_sigils_v0.2.1_debug.apk) (`36 MB` · `arm64-v8a` · Android 7.0+ / API 24+)
 
-> **Installing:** Tap the link on your Android phone, allow *Install unknown apps* if prompted, and play in landscape mode. Upgrades cleanly over `v0.1.0-alpha` (`versionCode 2`). Offline-only (`android.permission.VIBRATE` only).
+> **Installing:** Tap the link on your Android phone, allow *Install unknown apps* if prompted, and play in landscape mode. Upgrades cleanly over `v0.2.0-alpha` (`versionCode 3`). Offline-only (`android.permission.VIBRATE` only).
 
 ---
 
@@ -45,7 +45,7 @@
   - **Plain-English card descriptions** (e.g., *Gain 9 Ward (blocks 9 dmg)*, *+2 Might (+atk dmg)*).
 - **Tougher Rebalanced Difficulty:** Tighter starting stats (`44 HP`, `10 Clarity`), stronger enemies with **player-afflicting `Bleed`**, new *Binding Salve* & *Needle Volley* cards (18 total Sigils!), and tuned bosses that punish ignoring Ward/Clarity.
 - **Redesigned Handmade Linocut Art:** New charming hand-stamped protagonist cutout (*Bound Traveler* with spectacles, red scarf, twine scrapbook, and dip pen), plus Stage II (*Needle Imp*, *Envelope Hound*, *Crimson Binder*) and Stage III (*Eye-Lantern*, *Hollow Watcher*) woodcut paper cutouts.
-- **Voice-Line Ready Architecture:** `scripts/data/voice_lines.gd` manifests all 12 main-character dialogue lines and `AudioManager.play_voice()` auto-plays `res://assets/voice/<id>.wav` once generated via Gemini TTS (`gemini-3.8-flash-tts`).
+- **Full Main-Character Voice Acting (`v0.2.1-alpha`):** All 12 *Bound Traveler* story lines (~107 seconds total) synthesized via **Gemini TTS (`gemini-3.8-flash-tts`, voice `Puck`)** with emotional delivery tags, packed directly in `assets/voice/` and toggled by the `SFX` button.
 
 ---
 

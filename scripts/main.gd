@@ -55,6 +55,7 @@ func _notification(what: int) -> void:
 
 
 func _clear_screen() -> void:
+	AudioManager.stop_voice()
 	for ch in _screen_host.get_children():
 		ch.queue_free()
 	if is_instance_valid(_active_modal):
