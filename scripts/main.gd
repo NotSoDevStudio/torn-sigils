@@ -77,7 +77,6 @@ func show_title() -> void:
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	t.play_pressed.connect(_start_run)
 	t.codex_pressed.connect(_open_codex)
-	t.guide_pressed.connect(_open_guide)
 	_screen_host.add_child(t)
 
 
@@ -132,7 +131,6 @@ func _start_level(idx: int) -> void:
 	var b := BattleScreen.new()
 	b.setup(_state)
 	b.codex_requested.connect(_open_codex)
-	b.guide_requested.connect(_open_guide)
 	b.menu_requested.connect(show_title)
 	b.modal_opened.connect(_open_modal)
 	b.battle_won.connect(func() -> void:
@@ -159,9 +157,6 @@ func _start_level(idx: int) -> void:
 		_show_result(false)
 	)
 	_screen_host.add_child(b)
-	# Auto-open Field Guide once on the very first battle so Ward/Might/Clarity are crystal clear!
-	if idx == 0 and not bool(SaveManager.data.get("tutorial_seen", false)):
-		_open_guide()
 
 
 func _show_camp(choices: Array, next_vn: String, next_level_idx: int) -> void:
@@ -195,9 +190,4 @@ func _show_result(won: bool) -> void:
 func _open_codex() -> void:
 	var modal := CodexModal.new()
 	modal.show_codex()
-	_open_modal(modal)
-
-
-func _open_guide() -> void:
-	var modal := GuideModal.new()
 	_open_modal(modal)

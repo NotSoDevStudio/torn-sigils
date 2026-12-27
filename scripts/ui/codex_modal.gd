@@ -66,10 +66,10 @@ func _build_ui() -> void:
 
 
 func show_codex() -> void:
-	_title_lbl.text = "FOLIO ARCHIVE — LORE & SIGIL ORIGINS"
+	_title_lbl.text = "MY JOURNAL — NOTES & DISCOVERED CARDS"
 	_clear_list()
 
-	var sec1 := ScrapbookStyle.make_label("CHRONICLES OF THE FOLD", 14, ScrapbookStyle.CRIMSON)
+	var sec1 := ScrapbookStyle.make_label("WHAT I'VE LEARNED SO FAR", 14, ScrapbookStyle.CRIMSON)
 	_list_box.add_child(sec1)
 	for entry in StoryData.LORE_CODEX:
 		var unlocked: bool = SaveManager.is_lore_unlocked(str(entry["id"]))

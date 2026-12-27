@@ -5,7 +5,6 @@ extends Control
 signal battle_won
 signal battle_lost
 signal codex_requested
-signal guide_requested
 signal menu_requested
 signal modal_opened(modal: Control)
 
@@ -100,24 +99,14 @@ func _build_ui() -> void:
 	feed_panel.add_theme_stylebox_override("panel", ScrapbookStyle.make_paper_box(Color(0.95, 0.91, 0.82, 0.92), ScrapbookStyle.INK_SOFT, 1, 5, 10, 4, false))
 	feed_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_bar.add_child(feed_panel)
-	_feed_lbl = ScrapbookStyle.make_label("Tap any stat, badge, or card '?' for info.", 12, ScrapbookStyle.INK_SOFT)
+	_feed_lbl = ScrapbookStyle.make_label("Tap any seal or card '?' to recall what it does.", 12, ScrapbookStyle.INK_SOFT)
 	_feed_lbl.clip_text = true
 	_feed_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	feed_panel.add_child(_feed_lbl)
 
-	var guide_btn := Button.new()
-	guide_btn.text = "GUIDE"
-	guide_btn.custom_minimum_size = Vector2(92, 36)
-	ScrapbookStyle.style_button(guide_btn, ScrapbookStyle.TEAL, ScrapbookStyle.TEAL_BRIGHT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, 6, 12, 5)
-	guide_btn.pressed.connect(func() -> void:
-		AudioManager.play("page_turn", -6.0)
-		guide_requested.emit()
-	)
-	top_bar.add_child(guide_btn)
-
 	var codex_btn := Button.new()
-	codex_btn.text = "CODEX"
-	codex_btn.custom_minimum_size = Vector2(92, 36)
+	codex_btn.text = "JOURNAL"
+	codex_btn.custom_minimum_size = Vector2(104, 36)
 	ScrapbookStyle.style_button(codex_btn, ScrapbookStyle.PARCHMENT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, ScrapbookStyle.INK, 6, 12, 5)
 	codex_btn.pressed.connect(func() -> void:
 		AudioManager.play("page_turn", -6.0)

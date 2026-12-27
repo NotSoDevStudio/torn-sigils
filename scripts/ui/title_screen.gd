@@ -4,7 +4,6 @@ extends Control
 
 signal play_pressed(start_stage: int)
 signal codex_pressed
-signal guide_pressed
 
 var _haptics_btn: Button
 var _sfx_btn: Button
@@ -71,7 +70,7 @@ func _build_ui() -> void:
 	left.add_child(title)
 
 	var sub := ScrapbookStyle.make_label(
-		"Three Elder Authors. Ten encounters. One blank page.\nMaster Ward, Might & Clarity—before your Folio tears to Ash.",
+		"I woke inside a book that isn't mine.\nEvery card I read tears apart—and the ink is running low.",
 		17,
 		ScrapbookStyle.PARCHMENT,
 		true
@@ -84,8 +83,8 @@ func _build_ui() -> void:
 	left.add_child(btn_row)
 
 	var play_btn := Button.new()
-	play_btn.text = "PLAY CAMPAIGN"
-	play_btn.custom_minimum_size = Vector2(215, 54)
+	play_btn.text = "OPEN THE BOOK"
+	play_btn.custom_minimum_size = Vector2(220, 54)
 	play_btn.add_theme_font_size_override("font_size", 19)
 	ScrapbookStyle.style_button(play_btn, ScrapbookStyle.CRIMSON, ScrapbookStyle.CRIMSON_BRIGHT, ScrapbookStyle.CREAM, ScrapbookStyle.GOLD_BRIGHT, 8, 20, 10)
 	play_btn.pressed.connect(func() -> void:
@@ -95,22 +94,11 @@ func _build_ui() -> void:
 	)
 	btn_row.add_child(play_btn)
 
-	var guide_btn := Button.new()
-	guide_btn.text = "GUIDE"
-	guide_btn.custom_minimum_size = Vector2(115, 54)
-	guide_btn.add_theme_font_size_override("font_size", 16)
-	ScrapbookStyle.style_button(guide_btn, ScrapbookStyle.TEAL, ScrapbookStyle.TEAL_BRIGHT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, 8, 14, 10)
-	guide_btn.pressed.connect(func() -> void:
-		AudioManager.play("page_turn", -5.0)
-		guide_pressed.emit()
-	)
-	btn_row.add_child(guide_btn)
-
 	var codex_btn := Button.new()
-	codex_btn.text = "CODEX"
-	codex_btn.custom_minimum_size = Vector2(115, 54)
-	codex_btn.add_theme_font_size_override("font_size", 16)
-	ScrapbookStyle.style_button(codex_btn, ScrapbookStyle.PARCHMENT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, ScrapbookStyle.INK, 8, 14, 10)
+	codex_btn.text = "JOURNAL"
+	codex_btn.custom_minimum_size = Vector2(148, 54)
+	codex_btn.add_theme_font_size_override("font_size", 17)
+	ScrapbookStyle.style_button(codex_btn, ScrapbookStyle.PARCHMENT, ScrapbookStyle.CREAM, ScrapbookStyle.INK, ScrapbookStyle.INK, 8, 16, 10)
 	codex_btn.pressed.connect(func() -> void:
 		AudioManager.play("page_turn", -5.0)
 		Juice.vibrate(18)

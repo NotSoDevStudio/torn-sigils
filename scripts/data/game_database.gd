@@ -319,7 +319,7 @@ const ENEMIES: Dictionary = {
 		"phase2_texture": "res://assets/art/boss_archivist_p2.png",
 		"phase2_name": "The Unbound Folio",
 		"phase2_subtitle": "Phase II — Torn Awake",
-		"phase2_line": "\"You dare tear MY pages?! Then READ what waits beneath the binding!\"",
+		"phase2_line": "\"You tear what you can't even read? Then look underneath the seam.\"",
 		"max_hp": 110,
 		"is_boss": true,
 		"intents": [
@@ -371,7 +371,7 @@ const ENEMIES: Dictionary = {
 		"phase2_texture": "res://assets/art/boss_crimson_binder.png",
 		"phase2_name": "The Unstitched Loom",
 		"phase2_subtitle": "Phase II — Threads Snapped",
-		"phase2_line": "\"Every loose seam you left behind is MINE to pull tight!\"",
+		"phase2_line": "\"No knot holds against an impatient blade. Very well—unravel, then.\"",
 		"max_hp": 128,
 		"is_boss": true,
 		"intents": [
@@ -410,7 +410,7 @@ const ENEMIES: Dictionary = {
 		"phase2_texture": "res://assets/art/boss_hollow_watcher_p2.png",
 		"phase2_name": "The Open Spine",
 		"phase2_subtitle": "Final Phase — All Eyes Open",
-		"phase2_line": "\"Stop pretending you are the reader. You are the ink!\"",
+		"phase2_line": "\"Stop calling yourself the reader. You're only the ink on the glass.\"",
 		"max_hp": 152,
 		"is_boss": true,
 		"intents": [
