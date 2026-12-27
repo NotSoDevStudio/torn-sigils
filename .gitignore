@@ -1,0 +1,18 @@
+# Godot 4 cache & credentials
+.godot/
+*.import
+
+# Build artifacts & keystores
+build/
+*.apk
+*.aab
+*.pck
+*.keystore
+*.jks
+export_credentials.cfg
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
