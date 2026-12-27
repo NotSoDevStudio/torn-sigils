@@ -9,7 +9,7 @@
 ## Download (Android APK)
 
 - **Latest Release:** [`v0.1.0-alpha`](https://github.com/NotSoDevStudio/torn-sigils/releases/tag/v0.1.0-alpha)
-- **Direct APK Download:** [`torn_sigils_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/releases/download/v0.1.0-alpha/torn_sigils_debug.apk) (`34 MB` · `arm64-v8a` · Android 7.0+ / API 24+)
+- **Direct APK Download:** [`torn_sigils_debug.apk`](https://github.com/NotSoDevStudio/torn-sigils/raw/apk-releases/releases/v0.1.0-alpha/torn_sigils_debug.apk) (`33.5 MB` · `arm64-v8a` · Android 7.0+ / API 24+)
 
 > **Note:** This is a debug-signed sideload build (`com.tornsigils.game`, v2/v3 APK signature). On Android, enable *Install unknown apps* for your browser or file manager when installing. No internet permission is requested — only `android.permission.VIBRATE` for optional haptic feedback.
 
